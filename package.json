@@ -1,0 +1,12 @@
+{
+  "name": "carryover",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Your Hevy routines as a month that makes room when you miss a day",
+  "scripts": {
+    "sample": "node build.cjs sample",
+    "pack": "node pack.cjs",
+    "test": "node build.cjs site https://carry.test && node --test --test-force-exit test/*.test.cjs"
+  },
+  "devDependencies": { "@napi-rs/canvas": "^1.2.1", "jsdom": "^31.3.0" }
+}

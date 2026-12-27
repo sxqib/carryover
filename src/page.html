@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/*TITLE*/</title>
+<meta name="claude:search" content="A calendar for lifters with an icon for each workout. Drag a workout to another day, or mark one missed, and the rest of the month makes room by itself. A clean white pad of months on light grey, with colourful icons. Also: training split planner, gym schedule, workout calendar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--SAMPLE--><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"><!--/SAMPLE-->
+<!--SITE--><script src="/*APP*/" defer></script><meta name="description" content="See your Hevy routines as a month of workouts. Miss a day and the rest of the month makes room by itself.">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F4F5"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E0F11">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Geist;src:url(/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}body:not(.on) main{visibility:hidden}#stuck{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;visibility:hidden;animation:stuck 0s 7s forwards}@keyframes stuck{to{visibility:visible}}body.on #stuck{display:none}#stuck a{display:grid;place-items:center;min-height:48px;padding:0 24px;border-radius:16px;background:var(--ink);color:var(--card);font-weight:600;text-decoration:none}</style><!--/SITE-->
+<style>
+:root{color-scheme:light;--ground:#F4F4F5;--card:#fff;--ink:#111215;--soft:#6D717A;--faint:#C3C6CC;--rest:#43474F;--plan:#33363D;--pill:#F2F2F4;--line:rgba(18,20,26,.08);--far:rgba(18,20,26,.07);--by:rgba(18,20,26,.06);--under:rgba(18,20,26,.14);--up:rgba(18,20,26,.26);--turn:rgba(52,58,74,.12)}
+:root.night{color-scheme:dark;--ground:#0E0F11;--card:#1B1C20;--ink:#F3F4F5;--soft:#A0A4AC;--faint:#4A4D55;--rest:#C6C9CF;--plan:#E1E3E6;--pill:#2A2C31;--line:rgba(255,255,255,.09);--far:rgba(0,0,0,.5);--by:rgba(0,0,0,.4);--under:rgba(0,0,0,.5);--up:rgba(0,0,0,.6);--turn:rgba(0,0,0,.5)}
+*{box-sizing:border-box}h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;overflow-x:clip;touch-action:pan-y pinch-zoom;background:var(--ground)}
+/* Three sizes of text, and the number. */
+body{margin:0;background:var(--ground);color:var(--ink);font:400 1rem/1.5 Geist,-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+h2,h3{font-size:1.25rem;font-weight:600;line-height:1.3;letter-spacing:-.01em}h3{margin-top:24px;font-size:1rem}small,.dows,dt{font-size:.8125rem;line-height:1.4;font-weight:400;color:var(--soft)}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}:focus-visible{outline:2.5px solid #2463EB;outline-offset:2px}dialog:focus{outline:0}.blank #num,.blank #cap{visibility:hidden}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}a{color:inherit;text-underline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+/* A day is close to square, so a week without workouts is a line of dates and not a hole. */
+body{--p:calc((min(100vw,430px) - 56px)/7 + 6px)}
+#wrap{position:relative;max-width:430px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 24px}body.bar #wrap{padding-bottom:96px}
+/* The press shows at once and lets go softly. */
+.tap,.solid,.quiet{transition:transform .22s cubic-bezier(.2,.9,.3,1)}.tap.down,.solid.down,.quiet.down{transform:scale(.96);transition-duration:.05s}
+.disc{position:absolute;z-index:3;top:calc(max(12px,env(safe-area-inset-top)) + 20px);display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--card);box-shadow:0 0 0 .5px var(--line),0 2px 8px var(--by)}#undo{right:68px}#menubtn{right:16px}.disc svg{width:21px;height:21px;stroke-width:1.8}
+#head{pointer-events:none;display:flex;align-items:center;height:84px;padding-left:4px}
+#num{display:flex;height:80px;font-weight:600;font-size:66px;line-height:80px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}#num span{position:relative;width:.61em;overflow:hidden}#num b{position:absolute;inset:0;text-align:center;font-weight:600}
+#cap{position:relative;flex:1;height:24px;margin:22px 0 0 8px;color:var(--soft)}#cap span{position:absolute;inset:0;white-space:nowrap}
+/* The month: a drum of weeks behind a window. */
+#month,#day{position:relative;border-radius:28px;background:var(--card);box-shadow:0 0 0 .5px var(--line),0 16px 40px var(--far),0 2px 4px var(--by)}
+#month{padding-bottom:14px}#mon{position:relative;height:56px;margin:0 112px 0 20px;contain:layout style}#mon div{position:absolute;top:16px;white-space:nowrap}#mon span{color:var(--soft);font-weight:400}
+.turn{position:absolute;top:8px;display:grid;place-items:center;width:44px;height:44px;color:var(--soft)}#prev{right:52px}#next{right:8px}.turn svg{width:20px;height:20px;stroke-width:2.1}.turn:disabled{opacity:.3}
+.dows{display:grid;grid-template-columns:repeat(7,1fr);height:28px;padding:0 12px;text-align:center}.dows .now{color:var(--ink);font-weight:600}
+#roll{height:calc(5*var(--p));overflow:hidden scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;contain:strict}#roll::-webkit-scrollbar{display:none}
+.paper{height:100%;padding:0 12px;scroll-snap-align:start;--h:calc(5*var(--p)/var(--n))}.paper.off>*{display:none}
+.week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:var(--h);contain:layout style}
+.ln{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+/* A day is one tile: the date and, under it, the workout. The date stands at the same height in every day, so a week reads as one line. */
+.day{position:relative;font-weight:500;color:var(--rest);-webkit-touch-callout:none}.day em,#grip em{position:absolute;z-index:2;left:0;right:0;top:calc(var(--h)*.11);font-style:normal;font-size:.8125rem;line-height:16px;text-align:center}
+.day.open{color:var(--plan);cursor:grab}.day.gone{color:var(--soft)}.day.full{color:#fff}.day.full em{font-weight:600;text-shadow:0 1px 1.5px rgba(0,0,0,.22)}.day.out{color:var(--faint)}.day.miss::after{content:"";position:absolute;inset:2px;border:1.5px dashed var(--faint);border-radius:13px}.day.miss.sel::after{opacity:0}
+/* Today is the heavy date under its bright weekday, with a dot when there is room for one. The day that is picked has a thin ring, no bigger than a tile. */
+.day.today em,.day.full.today em{font-weight:700}.day.today:not(.full){color:var(--ink)}.day.today:not(.open):not(.full) em::after{content:"";position:absolute;left:50%;top:100%;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:currentColor}
+.day::before{content:"";position:absolute;z-index:1;inset:2px;border-radius:13px;background:var(--line);opacity:0;transition:opacity .2s}.day.down::before{opacity:1;transition-duration:0s}.day.sel::before{opacity:1;background:none;box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 3px var(--card)}
+.day:focus-visible{outline-offset:-2px;border-radius:14px}
+.sp{position:absolute;top:0;display:grid;place-items:center;width:calc(100%/7);height:100%}
+.ic{--at:50%/84% 84% no-repeat;display:block;position:relative;flex:none;width:36px;height:36px;border-radius:11px;background:var(--fig) var(--at),var(--tint);transition:transform .2s cubic-bezier(.2,.9,.3,1)}.ic i{position:absolute;inset:0;border-radius:inherit;background:var(--lit) var(--at),var(--deep);opacity:0;transition:opacity .2s}.ic.done i{opacity:1}.ic.big{width:44px;height:44px;border-radius:13px}
+.sp b.ic,#grip{--t:calc(var(--h) - 4px);--at:50% calc(var(--t)*.45)/calc(var(--t)*.52) calc(var(--t)*.52) no-repeat;width:calc(100% - 4px);height:var(--t);border-radius:13px}
+/* The light falls off at the edges while the drum turns. */
+.edge{position:absolute;z-index:2;left:0;right:0;height:84px;opacity:0;pointer-events:none;will-change:opacity}#e1{top:84px;background:linear-gradient(var(--card),transparent),linear-gradient(var(--turn),transparent)}#e2{bottom:0;height:98px;border-radius:0 0 28px 28px;background:linear-gradient(0deg,var(--card) 14px,transparent),linear-gradient(0deg,var(--turn),transparent)}
+#hand{--h:calc(5*var(--p)/var(--n));position:absolute;left:0;top:0;z-index:30;width:0;height:0;pointer-events:none;will-change:transform}
+#grip{position:absolute;width:calc(var(--w) - 4px);left:calc(var(--w)/-2 + 2px);top:calc(var(--t)/-2);transition:transform .18s cubic-bezier(.2,.9,.3,1)}#grip em{top:calc(var(--h)*.11 - 2px);font-weight:500;color:var(--ink)}#grip::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;box-shadow:0 12px 24px var(--up);opacity:0;transition:opacity .18s}#grip.up{transform:translateY(-14px) scale(1.12) rotate(var(--tilt,0deg))}#grip.up::before{opacity:1}.held,.held button{cursor:grabbing!important}
+/* The day that is picked, under the month. */
+#day{margin-top:12px;padding:16px;border-radius:26px;overflow:hidden;contain:layout style}#day .old{position:absolute;inset:16px 16px auto}
+#day header{display:flex;align-items:center;gap:12px;min-height:44px}#day header>div{flex:1;min-width:0}#day h2{font-size:1.0625rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#day p{font-size:.8125rem;line-height:1.4;color:var(--soft)}
+.pill{position:relative;min-width:72px;height:40px;padding:0 16px;border-radius:20px;background:var(--pill);font-weight:500}.did{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:22px;background:var(--ink);color:var(--card)}b.did{background:var(--deep);color:#fff}.did svg{width:20px;height:20px;stroke-width:1.3}#day header button+button{margin-left:-4px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left}.row strong{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Sheets */
+dialog{position:fixed;inset:auto 0 0;width:min(480px,100%);max-width:none;max-height:min(88vh,88svh);margin:0 auto;padding:28px 20px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--ink);overflow:hidden auto;overscroll-behavior:contain;will-change:transform}
+dialog::backdrop{background:rgba(12,13,16,.34)}dialog::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}#setup::before{display:none}
+.solid,.quiet{display:grid;place-items:center;min-height:48px;padding:0 20px;border-radius:16px;font-weight:600;text-align:center;text-decoration:none}.solid{background:var(--ink);color:var(--card)}.quiet{background:var(--pill);font-weight:500}.solid.wide{width:100%;margin-top:24px}.solid:disabled{opacity:.4}
+.ex{margin:8px 0 -6px}.ex li{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.ex li:first-child{border:0}.ex span:first-child{flex:1;min-width:0}.ex span+span{color:var(--soft)}.ex b{min-width:68px;font-weight:500;text-align:right}.ex.bare b{display:none}.ex small{display:block}.ex i{display:inline-block;margin-right:10px;font-style:normal}.ex mark{display:block;background:none;color:#0C9C88;font-size:.8125rem;font-weight:500}.night .ex mark{color:#2FD0B6}
+dl{display:flex;gap:32px;margin-top:14px}dd{font-weight:600;font-size:1.25rem;line-height:1.3}
+#day h3{margin:20px 0 4px;font-size:1rem}.soon{margin-bottom:-6px}.soon .row{min-height:56px}.soon span{flex:1;min-width:0;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.soon small{display:block}
+.picks{margin:8px 0 -8px}.picks .row svg{width:24px;height:24px;stroke-width:2;color:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}.days button{min-height:44px;border-radius:14px;background:var(--pill);color:var(--soft);font-size:.8125rem;font-weight:500;transition:background .18s,color .18s}.days [aria-pressed=true]{background:var(--ink);color:var(--card)}#seen{width:100%;margin-top:8px}.days button:disabled{opacity:.35;cursor:default}
+@media(min-width:820px){body{--p:60px}#wrap{display:grid;grid-template-columns:430px 380px;column-gap:20px;justify-content:center;align-content:center;max-width:none;min-height:100vh}#head,#month{grid-column:1}#day{grid-area:2/2;align-self:start;margin:0}.disc{grid-area:1/1/2/2;top:20px}#undo{right:52px}#menubtn{right:0}dialog{inset:0;margin:auto;border-radius:28px;padding-bottom:20px}dialog::before{display:none}}
+@media(prefers-reduced-motion:reduce){.tap,.solid,.quiet,.ic,#grip{transition:none!important}.tap.down,.solid.down,.quiet.down{transform:none;opacity:.6}}
+/*SITE*/#bar{position:fixed;inset:auto 0 0;z-index:40;display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -1px 0 var(--line)}#bar p{flex:1;max-width:240px;line-height:1.35}#bar b{display:block;font-weight:600}#bar .solid{white-space:nowrap}
+.lines{margin-top:12px}.lines li{padding:10px 0;border-top:1px solid var(--line)}.lines li:first-child{border:0}#gohevy+small{display:block;margin-top:16px;text-align:center}
+#rows{margin-top:12px}#rows li{display:flex;align-items:center;gap:4px;min-height:60px}#rows .pic{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:8px}#rows .ic{pointer-events:none}#rows span{flex:1;min-width:0;font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rows small{display:block}
+#rows .up,#rows .use{flex:none;display:grid;place-items:center;width:44px;height:44px}#rows .up:disabled{opacity:.2}#rows svg{width:20px;height:20px;stroke-width:2;color:var(--soft)}#rows .use i{display:grid;place-items:center;width:26px;height:26px;border-radius:13px;box-shadow:inset 0 0 0 2px var(--faint);pointer-events:none}#rows .use svg{width:16px;height:16px;stroke-width:3;color:transparent}#rows [aria-pressed=true] i{background:var(--ink);box-shadow:none}#rows [aria-pressed=true] svg{color:var(--card)}#rows .no .pic,#rows .no span{opacity:.4}
+#mine{display:grid;gap:8px;margin-top:24px}.feed{display:grid;grid-template-columns:1fr 1fr;gap:8px}#menu>small{display:block;margin-top:20px;text-align:center}
+.wait{height:3px;margin-top:24px;border-radius:2px;background:var(--pill);overflow:hidden}.wait::after{content:"";display:block;width:34%;height:100%;border-radius:2px;background:var(--ink)}@media(prefers-reduced-motion:no-preference){.wait::after{animation:go 1.3s ease-in-out infinite}@keyframes go{from{transform:translateX(-100%)}to{transform:translateX(300%)}}}#oops{margin-top:12px;color:var(--soft)}
+/*/SITE*/</style>
+</head>
+<body>
+<h1 class="sr">/*TITLE*/</h1>
+<!--SITE--><div id="stuck"><p>/*TITLE*/ didn’t load.</p><a href="/">Reload</a></div><!--/SITE-->
+<main id="wrap">
+<button id="undo" class="disc tap" aria-label="Undo" hidden><svg viewBox="0 0 24 24"><path d="M8.5 4.5L4.5 8.5l4 4M5 8.5h9a5.5 5.5 0 0 1 0 11H9"/></svg></button>
+<button id="menubtn" class="disc tap" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.8"/><circle cx="9" cy="16.5" r="2.8"/></svg></button>
+<div id="head"><div id="num" aria-hidden="true"></div><div id="cap" aria-hidden="true"></div></div>
+<section id="month" aria-label="Your month"><h2 id="mon"></h2><button id="prev" class="turn tap" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button id="next" class="turn tap" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><div class="dows" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id="roll" tabindex="-1"></div><div id="e1" class="edge"></div><div id="e2" class="edge"></div></section>
+<section id="day" aria-label="The day you picked"></section>
+<div id="hand" hidden><b id="grip"></b></div>
+</main>
+<p id="live" class="sr" aria-live="polite"></p>
+<dialog id="menu" aria-labelledby="mt">
+<h2 id="mt">Training days</h2><div id="days" class="days" role="group" aria-labelledby="mt"></div>
+<button id="seen" class="quiet" hidden></button><h3 id="ms">Catch-up days</h3><div id="spare" class="days" role="group" aria-labelledby="ms"></div>
+<!--SITE--><div id="mine" hidden>
+<button id="change" class="quiet">Change workouts</button>
+<button id="cal" class="quiet">Show in phone calendar</button>
+<div class="feed" id="feed" hidden><a class="quiet" id="sub">Add</a><button class="quiet" id="copy">Copy address</button></div><small id="feednote" hidden>Anyone with the address can see your plan.</small>
+<button id="off" class="quiet">Disconnect and delete my data</button>
+</div><small><a href="/privacy">Privacy</a></small><!--/SITE-->
+</dialog>
+<!--SITE--><div id="bar" hidden><p><b id="b1"></b><small id="b2"></small></p><button id="b3" class="solid"></button></div>
+<dialog id="ask" aria-labelledby="at">
+<h2 id="at">Connect Hevy</h2>
+<ul class="lines"><li>Reads your routines, workouts, exercises and weight unit. Changes nothing.</li><li>Keeps your plan and ten weeks of workouts, stored with Cloudflare.</li><li>Delete it all in settings, any time.</li></ul>
+<button id="gohevy" class="solid wide">Continue</button><small>For ages 16 and up. Not made or endorsed by Hevy.</small>
+</dialog>
+<dialog id="setup" aria-labelledby="st">
+<h2 id="st">Reading your workouts</h2><div class="wait" id="sw"></div>
+<div id="sb" hidden><ul id="rows"></ul>
+<h3 id="d1">Training days</h3><div class="days" id="sdays" role="group" aria-labelledby="d1"></div>
+<h3 id="d2">Catch-up days</h3><div class="days" id="sspare" role="group" aria-labelledby="d2"></div></div>
+<p id="oops" role="alert" hidden></p><button id="make" class="solid wide" hidden>Make my month</button>
+</dialog><!--/SITE-->
+<!--SAMPLE--><script>
+/*CODE*/
+</script><!--/SAMPLE-->
+</body>
+</html>

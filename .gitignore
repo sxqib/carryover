@@ -1,0 +1,11 @@
+node_modules/
+site/
+dist/
+fr/
+*.zip
+*.mp4
+sheet.png
+.env*
+.dev.vars
+.wrangler/
+.DS_Store
